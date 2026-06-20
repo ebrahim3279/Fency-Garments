@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ফেন্সি গার্মেন্টস পিওএস</title>
+    <style>
+        :root { --primary: #0f172a; --accent: #3b82f6; --bg: #f8fafc; --surface: #ffffff; --text: #1e293b; --font-size: 14px; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; font-size: var(--font-size); }
+        body { display: flex; height: 100vh; background: var(--bg); color: var(--text); flex-direction: column; }
+        
+        @media (min-width: 768px) { body { flex-direction: row; } .sidebar { width: 240px; height: 100vh; } }
+        
+        /* Sidebar Navigation */
+        .sidebar { background: var(--primary); color: white; display: flex; flex-direction: column; padding: 1rem; overflow-y: auto; }
+        .sidebar h2 { margin-bottom: 1.5rem; font-size: 1.2rem; text-align: center; color: #38bdf8; border-bottom: 1px solid #334155; padding-bottom: 1rem; }
+        .nav-btn { background: none; border: none; color: #cbd5e1; padding: 0.8rem; text-align: left; cursor: pointer; border-radius: 4px; margin-bottom: 0.25rem; font-weight: 500; font-size: 1.05rem; }
+        .nav-btn:hover, .nav-btn.active { background: var(--accent); color: white; }
+        
+        /* Main Content */
+        .main-content { flex: 1; padding: 1.5rem; overflow-y: auto; }
+        .section { display: none; background: var(--surface); padding: 1.5rem; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        .section.active { display: block; }
+        
+        /* Forms & Layout */
+        h3 { margin-bottom: 1.5rem; color: var(--primary); font-size: 1.25rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.5rem; }
+        .form-row { display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; align-items: flex-end; }
+        .input-group { display: flex; flex-direction: column; flex: 1; min-width: 140px; }
+        .input-group label { font-size: 0.85rem; color: #64748b; margin-bottom: 0.3rem; font-weight: 500; }
+        input, select { padding: 0.6rem; border: 1px solid #cbd5e1; border-radius: 4px; outline: none; }
+        input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2); }
+        input:read-only { background-color: #e2e8f0; cursor: not-allowed; }
+        
+        /* Buttons */
+        button { padding: 0.6rem 1rem; border-radius: 4px; font-weight: 600; cursor: pointer; border: none; transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; }
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-primary:hover { background: #2563eb; }
+        .btn-success { background: #10b981; color: white; }
+        .btn-danger { background: #ef4444; color: white; }
+        .btn-secondary { background: #64748b; color: white; }
+        .btn-group { display: flex; gap: 0.5rem; }
+        
+        /* Tables */
+        .table-container { overflow-x: auto; margin-top: 1rem; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th, td { padding: 0.75rem; border-bottom: 1px solid #e2e8f0; }
+        th { background: #f1f5f9; font-weight: 600; color: #475569; }
+        
+        /* Dashboard & Summary Boxes */
+        .grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+        .card { background: white; border: 1px solid #e2e8f0; padding: 1.5rem; border-radius: 8px; border-left: 4px solid var(--accent); }
+        .card .title { color: #64748b; font-size: 0.9rem; font-weight: bold; }
+        .card .value { font-size: 1.8rem; font-weight: bold; color: var(--primary); margin-top: 0.5rem; }
+        
+        .checkout-box { background: #f8fafc; border: 1px solid #e2e8f0; padding: 1.5rem; border-radius: 8px; margin-top: 1rem; max-width: 400px; margin-left: auto; }
+        .checkout-row { display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-weight: 500; align-items: center; font-size: 1.05rem; }
+        .checkout-row input { width: 120px; text-align: right; }
+        .checkout-total { font-size: 1.2rem; font-weight: bold; color: var(--primary); border-top: 2px solid #cbd5e1; padding-top: 0.5rem; margin-top: 0.5rem; }
+
+        /* Print Styles */
+        #print-area { display: none; }
+        @media print {
+            body { background: white !important; color: black !important; }
+            .sidebar, .main-content { display: none !important; }
+            #print-area { display: block !important; padding: 10px; width: 100%; font-family: Arial, sans-serif; }
+            #print-area h2 { margin: 0; font-size: 26px; text-align: center; }
+            #print-area p { margin: 5px 0; font-size: 14px; }
+            #print-area table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+            #print-area th, #print-area td { border: 1px solid #ccc; padding: 8px; text-align: left; font-size: 14px; }
+            #print-area th { background: #f1f5f9; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .print-totals { display: flex; justify-content: flex-end; margin-top: 15px; }
+            .print-totals table { width: 300px; border: none; }
+            .print-totals td { border: none; padding: 5px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar Navigation -->
+    <div class="sidebar">
+        <h2>ফেন্সি গার্মেন্টস</h2>
+        <button class="nav-btn active" onclick="nav('dashboard')">১. ড্যাশবোর্ড</button>
+        <button class="nav-btn" onclick="nav('stock')">২. স্টক এন্ট্রি</button>
+        <button class="nav-btn" onclick="nav('sell')">৩. বিক্রয় (POS)</button>
+        <button class="nav-btn" onclick="nav('customers')">৪. কাস্টমার</button>
+        <button class="nav-btn" onclick="nav('customer-profile')">৫. প্রোফাইল ও রিপোর্ট</button>
+        <button class="nav-btn" onclick="nav('customer-pay')">৬. পেমেন্ট প্যানেল</button>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        
+        <!-- 1. Dashboard -->
+        <div id="dashboard" class="section active" style="background: transparent; box-shadow: none;">
+            <div style="display: flex; justify-content: center; align-items: center; min-height: 80vh;">
+                <h1 style="font-size: 4rem; color: var(--accent); letter-spacing: 2px; text-transform: uppercase; text-align: center;">ফেন্সি গার্মেন্টস</h1>
+            </div>
+        </div>
+
+        <!-- 2. Stock -->
+        <div id="stock" class="section">
+            <h3>নতুন/আপডেট প্রোডাক্ট</h3>
+            <div class="form-row">
+                <div class="input-group"><label>প্রোডাক্ট কোড</label><input type="text" id="p-code" placeholder="যেমন: 101"></div>
+                <div class="input-group"><label>প্রোডাক্টের নাম</label><input type="text" id="p-name" placeholder="যেমন: টি-শার্ট"></div>
+                <div class="input-group"><label>বিক্রয় মূল্য (৳)</label><input type="number" id="p-mrp"></div>
+                <div class="input-group"><label>পরিমাণ</label><input type="number" id="p-qty" value="1"></div>
+                <div class="input-group" style="flex-direction: row; gap: 0.5rem;">
+                    <button id="btn-add-stock" class="btn-success" style="height: 38px; width: 100%;" onclick="addStock()">স্টক যোগ করুন</button>
+                    <button id="btn-update-stock" class="btn-primary" style="height: 38px; width: 100%; display: none;" onclick="updateStock()">আপডেট</button>
+                    <button id="btn-cancel-stock" class="btn-secondary" style="height: 38px; width: 100%; display: none;" onclick="cancelStockEdit()">বাতিল</button>
+                </div>
+            </div>
+            
+            <div class="form-row" style="margin-top: 2rem; justify-content: space-between; align-items: center;">
+                <h3 style="margin: 0; border: none;">ইনভেন্টরি তালিকা</h3>
+                <div class="input-group" style="max-width: 250px;">
+                    <input type="text" id="search-stock" placeholder="কোড/নাম খুঁজুন..." oninput="renderTables()">
+                </div>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>কোড (সিরিয়াল)</th><th>নাম</th><th>মূল্য (৳)</th><th>পরিমাণ</th><th style="text-align: right;">অ্যাকশন</th></tr></thead>
+                    <tbody id="table-stock"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 3. POS / Sell -->
+        <div id="sell" class="section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h3>বিক্রয় মেমো</h3>
+                <div style="text-align: right; font-weight: 500; color:#64748b;">
+                    অটো ইনভয়েস: <span id="s-inv" style="color:var(--accent);">#00000</span>
+                </div>
+            </div>
+
+            <div style="background: #f1f5f9; padding: 1rem; border-radius: 6px; margin-bottom: 1rem;">
+                <div class="form-row" style="margin-bottom: 0;">
+                    <div class="input-group"><label>মেমো নম্বর (ঐচ্ছিক)</label><input type="text" id="s-memo-no" placeholder="ঐচ্ছিক"></div>
+                    <div class="input-group"><label>কাস্টমারের নাম</label><input type="text" id="s-name" onblur="autoFillMemoCustomer()" placeholder="নাম খুঁজুন..."></div>
+                    <div class="input-group"><label>মোবাইল</label><input type="text" id="s-phone"></div>
+                    <div class="input-group"><label>পূর্বের বকেয়া (৳)</label><input type="number" id="s-prev-due" readonly style="background: #e2e8f0;"></div>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="input-group"><label>কোড</label><input type="text" id="c-code" onblur="autoFillProduct()"></div>
+                <div class="input-group" style="flex:2;"><label>নাম</label><input type="text" id="c-name" readonly style="background: #f1f5f9;"></div>
+                <div class="input-group"><label>পরিমাণ</label><input type="number" id="c-qty" value="1" oninput="calcItem()"></div>
+                <div class="input-group"><label>মূল্য</label><input type="number" id="c-mrp" oninput="calcItem()"></div>
+                <div class="input-group"><label>মোট</label><input type="number" id="c-total" readonly style="background: #f1f5f9; font-weight: bold; color: var(--accent);"></div>
+                <div class="input-group"><button class="btn-primary" style="height: 38px;" onclick="addToCart()">যোগ করুন</button></div>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>কোড</th><th>নাম</th><th>মূল্য</th><th>পরিমাণ</th><th>মোট</th><th style="text-align: right;">অ্যাকশন</th></tr></thead>
+                    <tbody id="table-cart"></tbody>
+                </table>
+            </div>
+
+            <div class="checkout-box">
+                <div class="checkout-row"><span>সাব-টোটাল:</span><div>৳ <span id="sum-sub">0.00</span></div></div>
+                <div class="checkout-row"><span>পূর্বের বকেয়া:</span><div>৳ <span id="sum-prev">0.00</span></div></div>
+                <div class="checkout-row checkout-total"><span>সর্বমোট:</span><div>৳ <span id="sum-grand">0.00</span></div></div>
+                
+                <div class="checkout-row" style="margin-top: 1rem;"><span>নগদ জমা:</span><input type="number" id="sum-paid" oninput="calcCheckout()"></div>
+                
+                <div class="checkout-row" style="justify-content: flex-start; gap: 0.5rem; margin-top: 0.5rem; background: #e0f2fe; padding: 0.5rem; border-radius: 4px;">
+                    <input type="checkbox" id="chk-paid" style="width: auto; cursor: pointer;" onchange="calcCheckout()">
+                    <label for="chk-paid" style="cursor: pointer; font-weight: bold; color: var(--accent); margin:0;">পরিশোধিত (বকেয়ায় যোগ করবেন না)</label>
+                </div>
+
+                <div class="checkout-row" style="color: #ef4444; margin-top: 0.5rem;"><span>চূড়ান্ত বকেয়া:</span><div>৳ <span id="sum-due">0.00</span></div></div>
+                
+                <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                    <button class="btn-primary" style="width: 100%; padding: 0.8rem; font-size:1.1rem;" onclick="processSale(true)">বিক্রয় ও প্রিন্ট করুন</button>
+                    <button class="btn-success" style="width: 100%; padding: 0.8rem; font-size:1.1rem;" onclick="processSale(false)">শুধু সেভ করুন</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Customers -->
+        <div id="customers" class="section">
+            <h3>কাস্টমার যোগ/আপডেট করুন</h3>
+            <div class="form-row">
+                <div class="input-group"><label>নাম</label><input type="text" id="cust-name"></div>
+                <div class="input-group"><label>মোবাইল</label><input type="text" id="cust-phone"></div>
+                <div class="input-group"><label>ঠিকানা</label><input type="text" id="cust-address"></div>
+                <div class="input-group"><label>বর্তমান বকেয়া (৳)</label><input type="number" id="cust-due" placeholder="ঐচ্ছিক"></div>
+                <div class="input-group" style="flex-direction: row; gap: 0.5rem;">
+                    <button id="btn-add-cust" class="btn-success" style="height: 38px; width: 100%;" onclick="addCustomer()">যোগ করুন</button>
+                    <button id="btn-update-cust" class="btn-primary" style="height: 38px; width: 100%; display: none;" onclick="updateCustomer()">আপডেট</button>
+                    <button id="btn-cancel-cust" class="btn-secondary" style="height: 38px; width: 100%; display: none;" onclick="cancelCustEdit()">বাতিল</button>
+                </div>
+            </div>
+
+            <div class="form-row" style="margin-top: 2rem; justify-content: space-between; align-items: center;">
+                <h3 style="margin: 0; border: none;">কাস্টমার তালিকা</h3>
+                <div class="input-group" style="max-width: 250px;">
+                    <input type="text" id="search-customer" placeholder="নাম/মোবাইল খুঁজুন..." oninput="renderTables()">
+                </div>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>নাম</th><th>মোবাইল</th><th>ঠিকানা</th><th>বর্তমান বকেয়া (৳)</th><th style="text-align: right;">অ্যাকশন</th></tr></thead>
+                    <tbody id="table-customers"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 5. Customer Profile -->
+        <div id="customer-profile" class="section">
+            <h3>কাস্টমার প্রোফাইল ও রিপোর্ট</h3>
+            <div class="form-row">
+                <div class="input-group"><label>নাম দিয়ে খুঁজুন</label><input type="text" id="prof-search" placeholder="কাস্টমারের নাম লিখুন..."></div>
+                <div class="input-group" style="flex-direction: row; gap: 0.5rem; flex: 2;">
+                    <button class="btn-primary" style="height: 38px;" onclick="loadCustomerProfile()">খুঁজুন</button>
+                    <button class="btn-secondary" style="height: 38px; background: #475569;" onclick="showAllCustomersProfileList()">সব কাস্টমার দেখুন</button>
+                </div>
+            </div>
+            
+            <div id="prof-all-customers" style="display: none; margin-top: 1.5rem; padding: 1rem; background: #f1f5f9; border-radius: 8px;">
+                <h4 style="margin-bottom: 1rem; color: var(--primary);">সব কাস্টমারের তালিকা (প্রোফাইল দেখতে নামের উপর ক্লিক করুন)</h4>
+                <div class="table-container" style="margin-top: 0; max-height: 400px; overflow-y: auto;">
+                    <table style="background: white;">
+                        <thead><tr><th>নাম</th><th>মোবাইল</th><th>বর্তমান বকেয়া (৳)</th><th style="text-align: right;">অ্যাকশন</th></tr></thead>
+                        <tbody id="table-prof-all-customers"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="prof-details" style="display: none; margin-top: 1rem;">
+                <div class="grid-cards">
+                    <div class="card"><div class="title">নাম</div><div class="value" id="prof-name" style="font-size: 1.2rem;">-</div></div>
+                    <div class="card"><div class="title">মোবাইল</div><div class="value" id="prof-phone" style="font-size: 1.2rem;">-</div></div>
+                    <div class="card" style="border-left-color: #ef4444;"><div class="title">বর্তমান বকেয়া</div><div class="value" id="prof-due">৳0</div></div>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem;">
+                    <h4 style="margin:0;">লেনদেনের ইতিহাস</h4>
+                    <button class="btn-primary" onclick="printCustomerProfile()">রিপোর্ট প্রিন্ট করুন</button>
+                </div>
+                
+                <div class="table-container">
+                    <table>
+                        <thead><tr><th>তারিখ</th><th>ধরন</th><th>ইনভয়েস নং</th><th>মেমো নম্বর</th><th style="text-align:right;">বিল (৳)</th><th style="text-align:right;">জমা (৳)</th></tr></thead>
+                        <tbody id="table-prof-history"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. Pay Tab -->
+        <div id="customer-pay" class="section">
+            <h3>বকেয়া পেমেন্ট প্যানেল</h3>
+            <div class="form-row" style="align-items: flex-end;">
+                <div class="input-group"><label>কাস্টমারের নাম খুঁজুন</label><input type="text" id="pay-search" placeholder="নাম লিখুন..."></div>
+                <div class="input-group"><button class="btn-primary" style="height: 38px;" onclick="findDueForPayment()">খুঁজুন</button></div>
+            </div>
+            
+            <div id="pay-details" style="display: none; background: #f8fafc; padding: 1.5rem; border-radius: 8px; border: 1px solid #e2e8f0;">
+                <h2 id="pay-name" style="margin-bottom: 0.5rem; color: var(--primary);"></h2>
+                <h1 id="pay-current-due" style="color: #ef4444; margin-bottom: 1.5rem;">বর্তমান বকেয়া: ৳0.00</h1>
+                
+                <div class="form-row" style="align-items: flex-end;">
+                    <div class="input-group"><label>জমার পরিমাণ (৳)</label><input type="number" id="pay-amount"></div>
+                    <div class="input-group"><button class="btn-success" style="height: 38px;" onclick="processPayment()">পেমেন্ট সম্পন্ন করুন</button></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Hidden Print Area -->
+    <div id="print-area"></div>
+
+    <script>
+        // --- Database Setup ---
+        let db = JSON.parse(localStorage.getItem('garmentsShopDB')) || {
+            stock: [], customers: [], sales: [], payments: []
+        };
+        let cart = [];
+        let currentPrevDue = 0;
+
+        function saveDB() {
+            localStorage.setItem('garmentsShopDB', JSON.stringify(db));
+            refreshDashboards();
+        }
+
+        // --- Navigation ---
+        function nav(tabId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+            
+            if(tabId === 'sell') {
+                document.getElementById('s-inv').innerText = "#" + (db.sales.length + 10001);
+            }
+            if(tabId === 'customer-pay') {
+                document.getElementById('pay-search').value = '';
+                document.getElementById('pay-details').style.display = 'none';
+            }
+            if(tabId === 'customer-profile') {
+                document.getElementById('prof-search').value = '';
+                document.getElementById('prof-details').style.display = 'none';
+                document.getElementById('prof-all-customers').style.display = 'none';
+            }
+        }
+
+        // --- 1. Dashboard & Renderers ---
+        function refreshDashboards() {
+            renderTables();
+        }
+
+        function renderTables() {
+            let stockSearch = (document.getElementById('search-stock')?.value || '').toLowerCase();
+            let custSearch = (document.getElementById('search-customer')?.value || '').toLowerCase();
+
+            let filteredStock = db.stock.filter(s => s.code.toLowerCase().includes(stockSearch) || s.name.toLowerCase().includes(stockSearch));
+            let sortedStock = filteredStock.sort((a, b) => {
+                let numA = parseInt(a.code.replace(/\D/g, '')) || 0;
+                let numB = parseInt(b.code.replace(/\D/g, '')) || 0;
+                return numA - numB;
+            });
+            
+            document.getElementById('table-stock').innerHTML = sortedStock.map((s) => 
+                `<tr>
+                    <td>${s.code}</td>
+                    <td>${s.name}</td>
+                    <td>৳${s.mrp}</td>
+                    <td>${s.qty}</td>
+                    <td style="text-align: right;">
+                        <div class="btn-group" style="justify-content: flex-end;">
+                            <button class="btn-primary" style="padding:0.3rem 0.6rem;" onclick="editStock('${s.code}')">এডিট</button>
+                            <button class="btn-danger" style="padding:0.3rem 0.6rem;" onclick="deleteStock('${s.code}')">মুছুন</button>
+                        </div>
+                    </td>
+                </tr>`
+            ).join('');
+            
+            let filteredCust = db.customers.filter(c => c.name.toLowerCase().includes(custSearch) || c.phone.includes(custSearch));
+            
+            document.getElementById('table-customers').innerHTML = filteredCust.map((c) => 
+                `<tr>
+                    <td>${c.name}</td>
+                    <td>${c.phone}</td>
+                    <td>${c.address || '-'}</td>
+                    <td style="color:${c.due > 0 ? 'red' : 'inherit'}">৳${c.due.toFixed(2)}</td>
+                    <td style="text-align: right;">
+                        <div class="btn-group" style="justify-content: flex-end;">
+                            <button class="btn-primary" style="padding:0.3rem 0.6rem;" onclick="editCustomer('${c.name}')">এডিট</button>
+                            <button class="btn-danger" style="padding:0.3rem 0.6rem;" onclick="deleteCustomer('${c.name}')">মুছুন</button>
+                        </div>
+                    </td>
+                </tr>`
+            ).join('');
+        }
+
+        // --- 2. Stock ---
+        function addStock() {
+            let code = document.getElementById('p-code').value;
+            let name = document.getElementById('p-name').value;
+            let mrp = parseFloat(document.getElementById('p-mrp').value);
+            let qty = parseInt(document.getElementById('p-qty').value);
+            
+            if(!code || !name || isNaN(mrp) || isNaN(qty)) return alert("সব তথ্য সঠিকভাবে পূরণ করুন!");
+            
+            let existing = db.stock.find(i => i.code === code);
+            if(existing) {
+                existing.qty += qty;
+                existing.mrp = mrp;
+            } else {
+                db.stock.push({code, name, mrp, qty});
+            }
+            saveDB();
+            cancelStockEdit();
+        }
+
+        function editStock(code) {
+            let s = db.stock.find(i => i.code === code);
+            if(!s) return;
+            
+            document.getElementById('p-code').value = s.code;
+            document.getElementById('p-code').readOnly = true; 
+            document.getElementById('p-name').value = s.name;
+            document.getElementById('p-mrp').value = s.mrp;
+            document.getElementById('p-qty').value = s.qty; 
+
+            document.getElementById('btn-add-stock').style.display = 'none';
+            document.getElementById('btn-update-stock').style.display = 'inline-flex';
+            document.getElementById('btn-cancel-stock').style.display = 'inline-flex';
+        }
+
+        function updateStock() {
+            let code = document.getElementById('p-code').value;
+            let s = db.stock.find(i => i.code === code);
+            
+            if(s) {
+                s.name = document.getElementById('p-name').value;
+                s.mrp = parseFloat(document.getElementById('p-mrp').value) || 0;
+                s.qty = parseInt(document.getElementById('p-qty').value) || 0; 
+                saveDB();
+                cancelStockEdit();
+            }
+        }
+
+        function cancelStockEdit() {
+            ['p-code','p-name','p-mrp'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('p-qty').value = '1';
+            document.getElementById('p-code').readOnly = false; 
+            
+            document.getElementById('btn-add-stock').style.display = 'inline-flex';
+            document.getElementById('btn-update-stock').style.display = 'none';
+            document.getElementById('btn-cancel-stock').style.display = 'none';
+        }
+
+        function deleteStock(code) {
+            if(confirm("এই স্টক আইটেমটি কি পুরোপুরি মুছে ফেলতে চান?")) {
+                db.stock = db.stock.filter(s => s.code !== code);
+                saveDB();
+            }
+        }
+
+        // --- 3. Sell / Memo ---
+        function autoFillMemoCustomer() {
+            let name = document.getElementById('s-name').value.trim();
+            let c = db.customers.find(c => c.name === name);
+            if(c) {
+                document.getElementById('s-phone').value = c.phone;
+                document.getElementById('s-prev-due').value = c.due;
+                currentPrevDue = c.due;
+            } else {
+                document.getElementById('s-prev-due').value = 0;
+                currentPrevDue = 0;
+            }
+            calcCheckout();
+        }
+
+        function autoFillProduct() {
+            let code = document.getElementById('c-code').value;
+            let p = db.stock.find(i => i.code === code);
+            if(p) {
+                document.getElementById('c-name').value = p.name;
+                document.getElementById('c-mrp').value = p.mrp;
+                calcItem();
+            }
+        }
+
+        function calcItem() {
+            let mrp = parseFloat(document.getElementById('c-mrp').value) || 0;
+            let qty = parseInt(document.getElementById('c-qty').value) || 0;
+            let totalMoney = mrp * qty;
+            document.getElementById('c-total').value = totalMoney.toFixed(2);
+        }
+
+        function addToCart() {
+            let code = document.getElementById('c-code').value;
+            if(!code) return;
+            
+            let item = {
+                code: code,
+                name: document.getElementById('c-name').value,
+                mrp: parseFloat(document.getElementById('c-mrp').value),
+                qty: parseInt(document.getElementById('c-qty').value),
+                total: parseFloat(document.getElementById('c-total').value)
+            };
+            
+            let stockItem = db.stock.find(i => i.code === code);
+            if(!stockItem || stockItem.qty < item.qty) return alert("স্টকে পর্যাপ্ত পরিমাণ নেই!");
+
+            cart.push(item);
+            renderCart();
+            
+            ['c-code','c-name','c-mrp','c-total'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('c-qty').value = '1';
+            document.getElementById('c-code').focus();
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            renderCart();
+        }
+
+        function renderCart() {
+            let html = '';
+            cart.forEach((item, i) => {
+                html += `<tr>
+                    <td>${item.code}</td>
+                    <td>${item.name}</td>
+                    <td>৳${item.mrp}</td>
+                    <td>${item.qty}</td>
+                    <td>৳${item.total.toFixed(2)}</td>
+                    <td style="text-align: right;"><button class="btn-danger" style="padding:0.2rem 0.5rem;" onclick="removeFromCart(${i})">মুছুন</button></td>
+                </tr>`;
+            });
+            document.getElementById('table-cart').innerHTML = html;
+            calcCheckout();
+        }
+
+        function calcCheckout() {
+            let subTotal = cart.reduce((sum, item) => sum + item.total, 0);
+            let grandTotal = subTotal + currentPrevDue;
+            
+            document.getElementById('sum-sub').innerText = subTotal.toFixed(2);
+            document.getElementById('sum-prev').innerText = currentPrevDue.toFixed(2);
+            document.getElementById('sum-grand').innerText = grandTotal.toFixed(2);
+            
+            let paid = parseFloat(document.getElementById('sum-paid').value) || 0;
+            let isPaidChecked = document.getElementById('chk-paid').checked;
+            
+            let finalDue;
+            if(isPaidChecked) {
+                finalDue = currentPrevDue; 
+            } else {
+                finalDue = grandTotal - paid;
+            }
+            
+            document.getElementById('sum-due').innerText = finalDue.toFixed(2);
+        }
+
+        function processSale(shouldPrint = false) {
+            if(cart.length === 0) return alert("কার্ট খালি!");
+            let name = document.getElementById('s-name').value.trim();
+            let phone = document.getElementById('s-phone').value.trim();
+            if(!name) return alert("কাস্টমারের নাম আবশ্যক!");
+
+            let subTotal = parseFloat(document.getElementById('sum-sub').innerText) || 0;
+            let revenue = subTotal; 
+            let grandTotal = parseFloat(document.getElementById('sum-grand').innerText) || 0;
+            
+            let paid = parseFloat(document.getElementById('sum-paid').value) || 0;
+            let finalDue = parseFloat(document.getElementById('sum-due').innerText) || 0;
+            let isPaidChecked = document.getElementById('chk-paid').checked;
+
+            let manualMemo = document.getElementById('s-memo-no').value.trim();
+            let invNo = document.getElementById('s-inv').innerText;
+            let saleDate = new Date().toLocaleDateString('en-GB');
+
+            // Handle Print if requested before clearing cart
+            if(shouldPrint) {
+                let printHTML = `
+                    <div style="text-align: center; margin-bottom: 20px;">
+                        <h2 style="font-size: 28px; margin: 0;">ফেন্সি গার্মেন্টস</h2>
+                        <p style="margin: 5px 0;">ক্যাশ মেমো</p>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                        <div>
+                            <p><strong>কাস্টমার:</strong> ${name}</p>
+                            <p><strong>মোবাইল:</strong> ${phone}</p>
+                        </div>
+                        <div style="text-align: right;">
+                            <p><strong>ইনভয়েস:</strong> ${invNo}</p>
+                            <p><strong>তারিখ:</strong> ${saleDate}</p>
+                        </div>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr><th>নং</th><th>বিবরণ</th><th style="text-align:center;">পরিমাণ</th><th style="text-align:right;">মূল্য</th><th style="text-align:right;">মোট</th></tr>
+                        </thead>
+                        <tbody>
+                            ${cart.map((item, i) => `<tr><td>${i+1}</td><td>${item.name}</td><td style="text-align:center;">${item.qty}</td><td style="text-align:right;">${item.mrp}</td><td style="text-align:right;">${item.total.toFixed(2)}</td></tr>`).join('')}
+                        </tbody>
+                    </table>
+                    <div class="print-totals">
+                        <table>
+                            <tr><td>সাব-টোটাল:</td><td class="text-right">৳${subTotal.toFixed(2)}</td></tr>
+                            <tr><td>পূর্বের বকেয়া:</td><td class="text-right">৳${currentPrevDue.toFixed(2)}</td></tr>
+                            <tr><td><strong>সর্বমোট:</strong></td><td class="text-right"><strong>৳${grandTotal.toFixed(2)}</strong></td></tr>
+                            <tr><td>নগদ জমা:</td><td class="text-right">৳${paid.toFixed(2)}</td></tr>
+                            <tr><td><strong>চূড়ান্ত বকেয়া:</strong></td><td class="text-right"><strong>৳${finalDue.toFixed(2)}</strong></td></tr>
+                        </table>
+                    </div>
+                    <div style="margin-top: 40px; text-align: center; font-size: 12px; color: #555;">
+                        <p>আমাদের সাথে কেনাকাটা করার জন্য ধন্যবাদ!</p>
+                    </div>
+                `;
+                document.getElementById('print-area').innerHTML = printHTML;
+                window.print();
+            }
+
+            // Update Stock
+            cart.forEach(item => {
+                let stockItem = db.stock.find(i => i.code === item.code);
+                if(stockItem) stockItem.qty -= item.qty;
+            });
+
+            // Update Customer (Find by Name)
+            let customer = db.customers.find(c => c.name === name);
+            if(!customer) {
+                db.customers.push({name: name, phone: phone, address: '', due: finalDue});
+            } else {
+                customer.due = finalDue;
+                if(phone) customer.phone = phone; // Update phone if provided
+            }
+
+            // Save Sale
+            db.sales.push({
+                inv: invNo,
+                memoNo: manualMemo,
+                date: saleDate,
+                timestamp: Date.now(),
+                customer: name,
+                grandTotal: revenue, 
+                paid: paid,
+                isMarkedPaid: isPaidChecked
+            });
+
+            saveDB();
+            if(!shouldPrint) alert("বিক্রয় সফলভাবে সম্পন্ন হয়েছে!");
+            
+            // Total Cleanup
+            cart = []; currentPrevDue = 0; 
+            ['s-phone','s-name','sum-paid','s-memo-no'].forEach(id => {
+                let el = document.getElementById(id);
+                if(el) el.value = '';
+            });
+            document.getElementById('s-prev-due').value = '0';
+            document.getElementById('chk-paid').checked = false;
+            document.getElementById('s-inv').innerText = "#" + (db.sales.length + 10001);
+            
+            renderCart(); 
+        }
+
+        // --- 4. Customers ---
+        function addCustomer() {
+            let name = document.getElementById('cust-name').value.trim();
+            let phone = document.getElementById('cust-phone').value.trim();
+            let address = document.getElementById('cust-address').value;
+            let due = parseFloat(document.getElementById('cust-due').value) || 0;
+
+            if(!name) return alert("কাস্টমারের নাম আবশ্যক!");
+            if(db.customers.find(c => c.name === name)) return alert("এই নামের কাস্টমার আগে থেকেই আছে!");
+
+            db.customers.push({name, phone, address, due});
+            saveDB();
+            cancelCustEdit();
+        }
+
+        function editCustomer(name) {
+            let c = db.customers.find(i => i.name === name);
+            if(!c) return;
+
+            document.getElementById('cust-name').value = c.name;
+            document.getElementById('cust-name').readOnly = true; 
+            document.getElementById('cust-phone').value = c.phone;
+            document.getElementById('cust-address').value = c.address || '';
+            document.getElementById('cust-due').value = c.due;
+
+            document.getElementById('btn-add-cust').style.display = 'none';
+            document.getElementById('btn-update-cust').style.display = 'inline-flex';
+            document.getElementById('btn-cancel-cust').style.display = 'inline-flex';
+        }
+
+        function updateCustomer() {
+            let name = document.getElementById('cust-name').value.trim();
+            let c = db.customers.find(i => i.name === name);
+            
+            if(c) {
+                c.phone = document.getElementById('cust-phone').value.trim();
+                c.address = document.getElementById('cust-address').value;
+                c.due = parseFloat(document.getElementById('cust-due').value) || 0;
+                saveDB();
+                cancelCustEdit();
+            }
+        }
+
+        function cancelCustEdit() {
+            ['cust-name','cust-phone','cust-address','cust-due'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('cust-name').readOnly = false; 
+            
+            document.getElementById('btn-add-cust').style.display = 'inline-flex';
+            document.getElementById('btn-update-cust').style.display = 'none';
+            document.getElementById('btn-cancel-cust').style.display = 'none';
+        }
+
+        function deleteCustomer(name) {
+            if(confirm("এই কাস্টমারকে কি মুছে ফেলতে চান?")) {
+                db.customers = db.customers.filter(c => c.name !== name);
+                saveDB();
+            }
+        }
+
+        // --- 5. Customer Profile & Print ---
+        function showAllCustomersProfileList() {
+            document.getElementById('prof-search').value = '';
+            document.getElementById('prof-details').style.display = 'none';
+            document.getElementById('prof-all-customers').style.display = 'block';
+            
+            let html = '';
+            db.customers.forEach(c => {
+                html += `<tr style="cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='transparent'" onclick="openProfileFromList('${c.name}')">
+                    <td style="color: var(--accent); font-weight: bold;">${c.name}</td>
+                    <td>${c.phone}</td>
+                    <td style="color:${c.due > 0 ? 'red' : 'inherit'}">৳${c.due.toFixed(2)}</td>
+                    <td style="text-align: right;"><button class="btn-primary" style="padding:0.2rem 0.5rem;">প্রোফাইল দেখুন</button></td>
+                </tr>`;
+            });
+            document.getElementById('table-prof-all-customers').innerHTML = html;
+        }
+
+        function openProfileFromList(name) {
+            document.getElementById('prof-search').value = name;
+            document.getElementById('prof-all-customers').style.display = 'none';
+            loadCustomerProfile();
+        }
+
+        function loadCustomerProfile() {
+            document.getElementById('prof-all-customers').style.display = 'none';
+            let name = document.getElementById('prof-search').value.trim();
+            let c = db.customers.find(c => c.name === name);
+            
+            if(!c) return alert("কাস্টমার পাওয়া যায়নি!");
+            
+            document.getElementById('prof-details').style.display = 'block';
+            document.getElementById('prof-name').innerText = c.name;
+            document.getElementById('prof-phone').innerText = c.phone;
+            document.getElementById('prof-due').innerText = "৳" + c.due.toFixed(2);
+
+            let history = [];
+            db.sales.filter(s => s.customer === name).forEach(s => {
+                let displayMemo = (s.memoNo || '') + (s.isMarkedPaid ? ' ✅' : '');
+                history.push({ 
+                    date: s.date, timestamp: s.timestamp || 0, type: 'বিক্রয়', 
+                    inv: s.inv, memoNo: displayMemo, amount: s.grandTotal, paid: s.paid 
+                });
+            });
+            db.payments.filter(p => p.name === name).forEach(p => {
+                history.push({ 
+                    date: p.date, timestamp: p.timestamp || 0, type: 'পেমেন্ট', 
+                    inv: '-', memoNo: '-', amount: 0, paid: p.amount 
+                });
+            });
+
+            history.sort((a, b) => b.timestamp - a.timestamp);
+
+            document.getElementById('table-prof-history').innerHTML = history.map(h => 
+                `<tr>
+                    <td>${h.date}</td>
+                    <td>${h.type}</td>
+                    <td>${h.inv}</td>
+                    <td>${h.memoNo}</td>
+                    <td style="text-align:right;">৳${h.amount.toFixed(2)}</td>
+                    <td style="color:green; text-align:right;">৳${h.paid.toFixed(2)}</td>
+                </tr>`
+            ).join('');
+        }
+
+        function printCustomerProfile() {
+            let name = document.getElementById('prof-search').value.trim();
+            let c = db.customers.find(c => c.name === name);
+            if(!c) return alert("কাস্টমার পাওয়া যায়নি!");
+
+            let historyHTML = document.getElementById('table-prof-history').innerHTML;
+
+            let printHTML = `
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <h2 style="font-size: 28px; margin: 0;">ফেন্সি গার্মেন্টস</h2>
+                    <p style="margin: 5px 0;">কাস্টমার লেজার / রিপোর্ট</p>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid #ccc;">
+                    <div>
+                        <p><strong>নাম:</strong> ${c.name}</p>
+                        <p><strong>মোবাইল:</strong> ${c.phone}</p>
+                    </div>
+                    <div style="text-align: right;">
+                        <p><strong>বর্তমান বকেয়া:</strong> ৳${c.due.toFixed(2)}</p>
+                        <p><strong>প্রিন্টের তারিখ:</strong> ${new Date().toLocaleDateString('en-GB')}</p>
+                    </div>
+                </div>
+                <h3>লেনদেনের ইতিহাস</h3>
+                <table>
+                    <thead><tr><th>তারিখ</th><th>ধরন</th><th>ইনভয়েস নং</th><th>মেমো নম্বর</th><th style="text-align:right;">বিল (৳)</th><th style="text-align:right;">জমা (৳)</th></tr></thead>
+                    <tbody>${historyHTML}</tbody>
+                </table>
+            `;
+            
+            document.getElementById('print-area').innerHTML = printHTML;
+            window.print();
+        }
+
+        // --- 6. Pay Tab ---
+        function findDueForPayment() {
+            let name = document.getElementById('pay-search').value.trim();
+            if(!name) return;
+            
+            let c = db.customers.find(c => c.name === name);
+            if(c) {
+                document.getElementById('pay-details').style.display = 'block';
+                document.getElementById('pay-name').innerText = "কাস্টমার: " + c.name;
+                document.getElementById('pay-current-due').innerText = "বর্তমান বকেয়া: ৳" + c.due.toFixed(2);
+                document.getElementById('pay-amount').value = '';
+            } else {
+                document.getElementById('pay-details').style.display = 'none';
+                alert("কাস্টমার পাওয়া যায়নি!");
+            }
+        }
+
+        function processPayment() {
+            let name = document.getElementById('pay-search').value.trim();
+            let amount = parseFloat(document.getElementById('pay-amount').value);
+            
+            if(isNaN(amount) || amount <= 0) return alert("সঠিক জমার পরিমাণ লিখুন।");
+            
+            let c = db.customers.find(c => c.name === name);
+            if(!c) return alert("কাস্টমার এরর।");
+
+            c.due -= amount;
+            
+            db.payments.push({
+                date: new Date().toLocaleDateString('en-GB'),
+                timestamp: Date.now(),
+                name: name,
+                amount: amount
+            });
+
+            saveDB();
+            alert("পেমেন্ট সফলভাবে সেভ হয়েছে!");
+            document.getElementById('pay-search').value = '';
+            document.getElementById('pay-details').style.display = 'none';
+        }
+
+        // Init
+        refreshDashboards();
+    </script>
+</body>
+</html>
